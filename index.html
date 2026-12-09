@@ -1840,10 +1840,7 @@ introCounter('isc2',  91, '%', 3000, 1100);
 var _ctaBtn = document.querySelector('.intro-cta button');
 if (_ctaBtn) _ctaBtn.addEventListener('click', introRipple, { once: false });
 // auto-advance removed — presenter controls when to drive in
-if (_ctaBtn) _ctaBtn.addEventListener('click', function() {
-  clearTimeout(_autoAdv);
-  setTimeout(startTour, 100);
-}, { once: true });
+// tour starts automatically via hideIntro -> showPullIn
 /* ─── LANE STATE CLASSES (driven by #cp, not draw()) ─────────────────── */
 (function() {
   var lane = document.getElementById('lane');
