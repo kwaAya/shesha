@@ -648,8 +648,8 @@ input:hover, select:hover { border-color: rgba(245,158,11,.4); }
 /* pump number badge */
 .lane-pump {
   position: absolute;
-  right: 70px;
-  top: 8px;
+  left: 10px;
+  top: 28px;
   font: 700 10px "Barlow Condensed", sans-serif;
   letter-spacing: .08em;
   color: var(--fg);
@@ -1680,15 +1680,7 @@ body.pilot-active::before {
 <script>
 var PR={"Unleaded 95":22.85,"Unleaded 93":22.40,"Diesel 50ppm":21.10},REG="ND 458-921",CAR="VW Polo GTI",TAG="SH-8841";
 var S,tk,tos=[],lg=[],view="p",PT="h",TT="l",SND=true,OFF=false,RUNS=[],Q=2,QU=["CA 213-774","GP 908-112"],HIST=[];
-function showPullIn(){
-  var el=document.getElementById('pull-in-prompt');
-  if(!el){
-    el=document.createElement('div');el.id='pull-in-prompt';
-    el.style.cssText='position:fixed;bottom:120px;left:50%;transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:10px;animation:fadein .6s ease both';
-    el.innerHTML='<div style="color:var(--mu);font:600 13px Inter,Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase">demo ready</div><button onclick="document.getElementById(\'pull-in-prompt\').remove();sim(\'ok\')" style="background:linear-gradient(135deg,#F59E0B,#FBBF24);color:#080B10;border:0;border-radius:999px;padding:14px 32px;font:700 18px Barlow Condensed,sans-serif;cursor:pointer;letter-spacing:.04em;box-shadow:0 4px 24px #F59E0B55;animation:cta-pulse 2s ease-in-out infinite">pull in &#x2192;</button><div style="color:var(--mu);font-size:12px;font-family:Inter,Barlow,sans-serif">tap to simulate a car arriving at the fast lane</div>';
-    document.body.appendChild(el);
-  }
-}function hideIntro(){document.getElementById("intro").style.display="none";beep(880,.12);var p=document.getElementById("live-pill");if(p)p.style.display="flex";showPullIn();}
+function showPullIn(){var el=document.getElementById('pull-in-prompt');if(el)return;el=document.createElement('div');el.id='pull-in-prompt';el.style.cssText='position:fixed;bottom:140px;left:50%;transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:10px';var btn=document.createElement('button');btn.textContent='pull in \u2192';btn.style.cssText='background:linear-gradient(135deg,#F59E0B,#FBBF24);color:#080B10;border:0;border-radius:999px;padding:14px 36px;font:700 20px Barlow Condensed,sans-serif;cursor:pointer;letter-spacing:.04em;box-shadow:0 4px 24px #F59E0B55';btn.onclick=function(){el.remove();sim('ok');};var lbl=document.createElement('div');lbl.textContent='tap to simulate a car arriving at the fast lane';lbl.style.cssText='color:#7A8EA8;font:400 12px Inter,Barlow,sans-serif;margin-top:4px';el.appendChild(btn);el.appendChild(lbl);document.body.appendChild(el);}}function hideIntro(){document.getElementById("intro").style.display="none";beep(880,.12);var p=document.getElementById("live-pill");if(p)p.style.display="flex";showPullIn();}
 function tagHTML(){return '<div class="sticker"><div><b class="h" style="font-size:22px">Shesha</b><div style="font-size:12px">E-tag '+TAG+'</div></div><div class="bars"></div></div>'}
 function hdr(){return '<div class="row"><b class="h" style="font-size:22px">Shesha</b><span class="av">LM</span></div>'}
 function actv(){return '<b>Activity</b>'+(HIST.length?HIST.map(function(x){return '<div class="card"><div class="row"><b>Engen Fast Lane, Pump 1</b><b>'+R(x.a)+'</b></div><div class="sm">Today, '+x.g+', '+x.l.toFixed(2)+' L, VAT '+R(x.a*15/115)+'</div></div>'}).join(''):'<div class="card sm">No fills yet. Run a simulation and your receipts will show here.</div>')}
