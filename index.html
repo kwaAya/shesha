@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Shesha VIP Fast Lane prototype</title>
 <meta name="claude:search" content="Interactive pitch prototype of Shesha, South Africa's fuel fast lane. Three synchronized views: driver mobile app, Engen forecourt attendant tablet, and a pitch simulator bar with a live security log. Covers e-tag detection, Open Banking pre-authorisation, Fill Tank partial capture, declined pre-auth, and receipts. Dark mode with amber and emerald accents.">
@@ -23,7 +23,7 @@
   --rd: #EF4444;
 }
 *, *:before, *:after { box-sizing: inherit; }
-html, body { margin: 0; height: 100%; overflow: hidden auto; }
+html, body { margin: 0; height: 100%; }
 
 /* ─── AURORA BACKGROUND ───────────────────────────────────────────────────── */
 body {
@@ -31,19 +31,14 @@ body {
   color: var(--fg);
   font: 15px/1.5 Inter, Barlow, system-ui, sans-serif;
   position: relative;
+  min-height: 100vh;
   overflow-x: hidden;
 }
 
-/* ─── DESKTOP LAYOUT ──────────────────────────────────────────────────────── */
+/* ─── DESKTOP VIEWPORT LOCK ───────────────────────────────────────────────── */
 @media (min-width: 900px) {
-  html { height: 100%; overflow: hidden; }
-  body {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    overflow: hidden;
-    min-height: unset;
-  }
+  html, body { height: 100vh; overflow: hidden; }
+  body { display: flex; flex-direction: column; min-height: unset; }
 }
 body::before {
   content: '';
@@ -244,10 +239,10 @@ main {
   gap: 36px;
   justify-content: center;
   align-items: center;
-  padding: 20px 20px calc(var(--sim-h, 120px) + 20px);
+  padding: 20px;
   flex: 1;
+  overflow: hidden;
   min-height: 0;
-  overflow-y: auto;
   position: relative;
 }
 main.d .tabw,
@@ -257,21 +252,15 @@ main.k .phw { display: none; }
 
 /* Side-by-side on wide screens */
 @media (min-width: 900px) {
-  body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
   main {
     flex-wrap: nowrap;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
     gap: 44px;
-    padding: 16px 20px calc(var(--sim-h, 120px) + 16px);
-    overflow-y: auto;
-    flex: 1;
-    min-height: 0;
+    padding-bottom: var(--sim-h, 160px);
   }
   .phw { flex: 0 0 auto; }
   .tabw { flex: 0 0 auto; }
-  .phone { max-height: calc(100vh - 170px); }
-  .tab   { max-height: calc(100vh - 170px); }
 }
 
 /* ─── DEVICE CAPTIONS ─────────────────────────────────────────────────────── */
@@ -295,7 +284,7 @@ main.k .phw { display: none; }
 }
 .phone {
   width: 320px;
-  max-height: calc(100vh - 220px);
+  max-height: calc(100vh - 160px);
   height: auto;
   /* Titanium dark outer shell */
   background: linear-gradient(160deg, #2a2d31 0%, #1a1c1f 40%, #131517 100%);
@@ -311,7 +300,7 @@ main.k .phw { display: none; }
     inset 0 1px 0 rgba(255,255,255,.18),
     inset 0 -1px 0 rgba(0,0,0,.5);
   position: relative;
-  transform: perspective(1100px) rotateY(-4deg) rotateX(1.5deg);
+  transform: none;
   transition: transform .5s cubic-bezier(.25,.46,.45,.94), box-shadow .5s ease;
   will-change: transform;
 }
@@ -395,7 +384,7 @@ main.k .phw { display: none; }
 }
 .tab {
   width: min(620px, 100%);
-  max-height: calc(100vh - 220px);
+  max-height: calc(100vh - 160px);
   height: auto;
   /* Space grey outer shell */
   background: linear-gradient(160deg, #2c2f33 0%, #1c1e21 50%, #141618 100%);
@@ -1426,9 +1415,6 @@ main.k #pil { display: flex; }
   z-index: -1;
   perspective: 320px;
   perspective-origin: 50% 0%;
-  /* fade the hard top edge into nothing */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%);
-  mask-image: linear-gradient(to bottom, transparent 0%, black 18%);
 }
 .intro-road::before {
   content: '';
@@ -1439,7 +1425,7 @@ main.k #pil { display: flex; }
   height: 100%;
   background: linear-gradient(180deg,
     transparent 0%,
-    rgba(14,20,32,.3) 40%,
+    rgba(14,20,32,.55) 30%,
     rgba(8,11,16,.85) 100%
   );
   transform: rotateX(55deg);
@@ -1501,7 +1487,7 @@ main.k #pil { display: flex; }
   left: 0;
   width: 100%;
   height: 2px;
-  background: transparent;
+  background: linear-gradient(90deg, transparent 0%, rgba(251,191,36,.85) 10%, rgba(251,191,36,.85) 90%, transparent 100%);
   box-shadow: 0 0 18px 4px rgba(245,158,11,.35), 0 0 60px 10px rgba(245,158,11,.12);
   pointer-events: none;
   z-index: 0;
@@ -1596,7 +1582,34 @@ body.pilot-active::before {
   box-shadow: 0 10px 36px #F59E0B66;
   filter: brightness(1.06);
 }
-</style></head><body>
+</style>
+<style id="fit-stage-css">
+/* ── FIT-TO-SCREEN STAGE (desktop): both devices always fully visible, page scrolls only as a fallback ── */
+@media (min-width: 900px) {
+  html, body { height: auto; min-height: 100vh; overflow-x: hidden; overflow-y: auto; }
+  body { display: flex; flex-direction: column; min-height: 100vh; }
+  main { flex: 1 0 auto; overflow: visible; align-items: center; justify-content: center;
+         padding: 52px 20px calc(var(--sim-h, 160px) + 14px); min-height: 0; }
+  main.k { align-items: flex-start; padding-top: 24px; padding-bottom: calc(var(--sim-h, 160px) + 32px); }
+  .phone, .tab { max-height: none; }
+  .phone-inner, .tab-inner { height: 660px; flex: none; }
+  .phone-inner .pad, #tb { min-height: 0; }
+  #sim-scenarios > div > div > div { display: none; }
+  body > div[style*="letter-spacing:.06em"] { display: none; }
+  #cp { top: calc(var(--hdr-h, 95px) + 10px); }
+  #pull-in-prompt { top: calc(var(--hdr-h, 95px) + 8px) !important; bottom: auto !important; }
+  #pull-in-prompt > div { display: none; }
+  #pull-in-prompt > button { padding: 9px 30px !important; font-size: 18px !important; }
+  body:has(#pull-in-prompt) #cp { display: none; }
+  #lane { height: 112px; }
+  #tb .nav { padding: 4px 12px; }
+  #tb .nav button { padding: 4px 12px; }
+  #tb > .row { padding: 8px 14px !important; }
+  #tb .pad { gap: 8px; padding-top: 8px; }
+  #ph.pad { gap: 9px; }
+}
+</style>
+</head><body>
 
 <!-- ═══ INTRO SCREEN ═════════════════════════════════════════════════════════ -->
 <div id="intro">
@@ -1856,23 +1869,24 @@ function R(n){return "R"+n.toFixed(2)}
 function cap(){var c=S.opt=="fill"?1200:S.opt=="cust"?(+S.cust||0):S.opt;return (OFF?Math.min(c,500):c)+S.ex}
 function amt(){return S.L*PR[S.grade]}
 function log(m){lg.push(new Date().toLocaleTimeString("en-ZA",{hour12:false})+"  "+m);draw()}
+var PACE={detect:2800,unlock:2800,step:0.26,tick:100,top:4000,block:4000};
 function later(f,ms){tos.push(setTimeout(f,ms))}
 function scan(){
  if(S.st!="idle")return;S.st="detected";S.L=0;S.t0=Date.now();S.t1=0;beep(880,.12);
  if(S.src=="qr")log("QR backup scanned, session token "+TAG+" bound to pump 1");
  else{log("UHF e-tag handshake pump 1: low-power challenge sent");log("e-tag #"+TAG+" responded, rolling code valid, plate "+REG)}
  log("encrypted token check passed, driver wallet matched");
- if(S.auto)later(pre,1000);draw()}
+ if(S.auto)later(pre,PACE.detect);draw()}
 function pre(){
  if(S.st!="detected")return;
  if(OFF)log("signal lost: tag checked against signed offline cache, hold capped at R500");log((OFF?"[queued] ":"")+"POST /open-banking/preauth hold="+R(cap())+" grade="+S.grade+" rail=tokenised");
  if(S.decl){S.st="declined";S.t1=Date.now();beep(220,.4);log("bank response: INSUFFICIENT_FUNDS, pump 1 stays locked, 0.00 L dispensed");draw();return}
  S.st="authed";beep(1320,.2);log("pre-auth approved, "+R(cap())+" locked before first drop, ref SH-PA-30417");log("pump 1 unlock signal sent");
- if(S.mm)later(blockV,1500);if(S.run)later(start,800);draw()}
+ if(S.mm)later(blockV,PACE.block);if(S.run)later(start,PACE.unlock);draw()}
 function start(){
  if(S.st!="authed")return;S.st="fuelling";log("nozzle lifted, dispensing at "+R(PR[S.grade])+"/L");
  var lim=S.stop||cap();
- tk=setInterval(function(){S.L+=0.9;if(amt()>=lim){S.L=lim/PR[S.grade];if(!S.stop&&S.opt!="fill"&&!S.tp&&(!S.run||S.at)){S.tp=1;clearInterval(tk);log("hold limit reached, pump paused, top-up offered to driver");if(S.at)later(topUp,1800);draw();return}stop();return}draw()},90);draw()}
+ tk=setInterval(function(){S.L+=PACE.step;if(amt()>=lim){S.L=lim/PR[S.grade];if(!S.stop&&S.opt!="fill"&&!S.tp&&(!S.run||S.at)){S.tp=1;clearInterval(tk);log("hold limit reached, pump paused, top-up offered to driver");if(S.at)later(topUp,PACE.top);draw();return}stop();return}draw()},PACE.tick);draw()}
 function stop(){
  clearInterval(tk);if(S.st!="fuelling")return;S.st="settled";S.t1=Date.now();beep(660,.25);RUNS.push((S.t1-S.t0)/1000);HIST.unshift({a:amt(),l:S.L,g:S.grade});
  var a=amt(),h=cap();log("nozzle off at "+S.L.toFixed(2)+" L, "+R(a));
@@ -1880,7 +1894,7 @@ function stop(){
  log("lane 1 cleared, VAT receipt SH-INV-0412 sent to driver");draw()}
 function sim(k){PT="h";TT="l";
  if(k=="reset"){init();lg=[];Q=2;HIST=[];RUNS=[];draw();return}
- init();lg=[];
+ var _g=S.grade,_o=S.opt,_c=S.cust;init();lg=[];S.grade=_g;S.opt=_o;S.cust=_c;
  if(k=="ok"){S.run=true;if(S.opt=="fill")S.stop=640}
  if(k=="part"){S.opt="fill";S.run=true;S.stop=640}
  if(k=="dec"){S.decl=true}
@@ -2036,7 +2050,7 @@ function _runTourStep(n) {
       if (!_tourActive) return;
       sim('ok');
       showTourCard('Pre-auth Approved', 'R500.00 held before a single drop pours. Pump 1 unlocked.', 'Step 2 of 4');
-    }, 2000));
+    }, 3000));
   } else if (n === 2) {
     _tourTos.push(setTimeout(function() {
       if (!_tourActive) return;
@@ -2046,7 +2060,7 @@ function _runTourStep(n) {
         sim('dec');
         showTourCard('Pre-auth Declined', 'Insufficient funds. Pump stays locked. 0.00 L dispensed.', 'Step 3 of 4');
       }, 400));
-    }, 8000));
+    }, 17000));
   } else if (n === 3) {
     _tourTos.push(setTimeout(function() {
       if (!_tourActive) return;
@@ -2059,7 +2073,7 @@ function _runTourStep(n) {
         if (_tourBtn()) _tourBtn().style.display = 'none';
         _tourTos.push(setTimeout(function() { hideTourCard(); _tourActive = false; }, 3000));
       }
-    }, 6000));
+    }, 9000));
   } else {
     skipTour();
   }
@@ -2110,7 +2124,7 @@ function showWJH(st) {
       card.style.opacity = '';
       card.style.transition = '';
     }, 500);
-  }, 6000);
+  }, 10000);
   card.onclick = function() { clearTimeout(_wjhTimer); card.style.display = 'none'; };
 }
 (function() {
@@ -2302,4 +2316,36 @@ function toggleLogMode() {
 })();
 </script>
 <div style="text-align:center;padding:8px 0 4px;color:#3a4a5e;font:400 11px Inter,Barlow,sans-serif;letter-spacing:.06em">built by aya core studios</div>
+
+<script id="fit-stage-js">
+(function(){
+  var fit={h:0,key:''}, raf=0;
+  function fitStage(force){
+    var m=document.getElementById('m'); if(!m) return;
+    var A=[document.querySelector('.phw'),document.querySelector('.tabw')].filter(Boolean);
+    var vis=A.filter(function(e){return getComputedStyle(e).display!=='none'});
+    document.documentElement.style.setProperty('--hdr-h', m.offsetTop+'px');
+    if(innerWidth<900||m.classList.contains('k')||!vis.length){A.forEach(function(e){e.style.zoom=''});return}
+    A.forEach(function(e){e.style.zoom=1});
+    var gap=44,w=0,h=0;
+    vis.forEach(function(e){w+=e.offsetWidth;h=Math.max(h,e.offsetHeight)});
+    w+=gap*(vis.length-1);
+    if(fit.key!==m.className||force){fit.key=m.className;fit.h=0}
+    fit.h=Math.max(fit.h,h);                 /* never zoom back in mid-demo, so the screens stop jumping */
+    var sim=document.querySelector('.sim'), sh=sim?sim.offsetHeight:160;
+    var aw=m.clientWidth-40, ah=innerHeight-m.offsetTop-sh-62;
+    var z=Math.max(.5,Math.min(1,aw/w,ah/fit.h));
+    A.forEach(function(e){e.style.zoom=z});
+  }
+  function later(){cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){fitStage()})}
+  window.fitStage=fitStage;
+  addEventListener('resize',function(){fit.h=0;later()});
+  var m=document.getElementById('m');
+  ['ph','tb'].forEach(function(id){var e=document.getElementById(id);if(e)new MutationObserver(later).observe(e,{childList:true,subtree:true})});
+  if(m) new MutationObserver(later).observe(m,{attributes:true,attributeFilter:['class']});
+  var sim=document.querySelector('.sim'); if(sim&&window.ResizeObserver) new ResizeObserver(later).observe(sim);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){fit.h=0;later()});
+  setTimeout(function(){fitStage(true)},60); setTimeout(function(){fitStage(true)},700);
+})();
+</script>
 </body></html>
